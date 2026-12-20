@@ -1,0 +1,8 @@
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.streamlit/secrets.toml
+tools/zwischen/
+tools/*.log
+tools/tabellen_fertig.txt
