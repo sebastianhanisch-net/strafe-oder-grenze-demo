@@ -110,7 +110,8 @@ def test_streuung_intervalle_der_gewichte():
     alle = [E.streuung_intervall(T.zelle(r, p)["lam50"], r, p) for r, p in MIT_RUTSCHEN]
     for si in alle:
         assert si["p90_durch_p10"][1] <= si["p90_durch_p10"][0] <= si["p90_durch_p10"][2]
-        assert si["p90_durch_p10"][1] > 10                           # „mehr als eine Größenordnung“ trägt in jeder Zelle
+        assert si["p90_durch_p10"][1] > 10                           # „mehr als das Zehnfache“ trägt in jeder Zelle, aber nur für p90 durch p10
+    assert min(x["p75_durch_p25"][0] for x in alle) < 10             # p75 durch p25 nicht (12 × 12: 5,1 und 6,9); die README nimmt es ausdrücklich aus
     assert (round(min(x["p90_durch_p10"][1] for x in alle)), round(max(x["p90_durch_p10"][2] for x in alle))) == (25, 48453)
     assert (round(min(x["p75_durch_p25"][0] for x in alle)), round(max(x["p75_durch_p25"][0] for x in alle))) == (5, 752)
     assert max(x["p90_durch_p10"][2] / x["p90_durch_p10"][1] for x in alle) > 10      # in manchen Zellen reicht das Intervall über mehr als eine Größenordnung
@@ -174,6 +175,8 @@ def test_milp_preis_des_festlegens():
     assert (p0["paare"], round(p0["festlegen"]["median"], 1), round(p0["festlegen"]["max"], 1), p0["festlegen"]["ueber1"]) == (12, 5.3, 8.1, 1.0)
     assert [ml[k]["zeit"][0] for k in ("R8_p0.1", "R10_p0.1", "R10_p0.2")] == pytest.approx([1.2, 2.3, 4.9], abs=0.06)
     assert 16.0 < max(v["zeit"][2] for v in ml.values()) < 17.0
+    app = (ROOT / "app.py").read_text(encoding="utf-8")                                                 # Tabelle „Wo die Annahmen enden“: dieselben Bereiche
+    assert "im Median 0,13 bis 0,16 % der Schritte, aber in 16 bis 18 % der Paare mehr als 1 %" in app and len(pp) == 3
 
 
 def test_milp_ohne_presolve_nachgerechnet_und_kein_paar_unter_der_vorsichtigen_ecke():

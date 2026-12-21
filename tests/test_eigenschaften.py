@@ -124,7 +124,8 @@ def test_beispiel_labyrinth_zahlen_des_beispiels(beispiel):
 
 
 def test_zahl_der_ecken_waechst_mit_feinerer_sehnenluecke_und_unterscheidbare_bleiben():
-    """Die Eckenzahl ist eine Untergrenze (Messung: 22, 26 und 28 bei Sehnenlücke 1e-5, 1e-7, 1e-9); die unterscheidbaren Ecken sind stabil."""
+    """Die Eckenzahl ist eine Untergrenze (22 und 26 bei Sehnenlücke 1e-5 und 1e-7, bei 1e-9 mindestens so viele; Nachmessung 2026-12-20 auf Windows: 27);
+    die unterscheidbaren Ecken ändern sich um höchstens eins (Nachmessung: je 7). Geprüft nur an diesem einen Labyrinth (Zufalls-Seed 1746), nicht an der Vorrechnung."""
     A = P.neue_aufgabe(10, 1746, 0.1, C.GEFAHR_ANTEIL, 1746 + C.GEFAHR_SEED_VERSATZ)
     grob, standard, fein = P.huelle(A, 1e-5), P.huelle(A, 1e-7), P.huelle(A, 1e-9)
     assert len(grob) <= len(standard) <= len(fein)

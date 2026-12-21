@@ -55,7 +55,7 @@ with st.container(key="kopf"):
 st.markdown(
     """
 Ein Lagerroboter fährt durch ein Labyrinth zum Ziel. Manche Zellen sind **Gefahrzellen** (orange): Man darf sie betreten, soll es aber selten tun. Es gibt zwei Wege, das zu verlangen.
-Eine **Grenze** sagt: „Im **Durchschnitt** höchstens *b* Fahrten durch Gefahrzellen“ (mal 0, mal 2: im Durchschnitt zählt). Eine **Strafe** sagt: „Jede Fahrt durch eine Gefahrzelle kostet das **Gewicht** λ,
+Eine **Grenze** sagt: „Im **Durchschnitt** höchstens *b*-mal eine Gefahrzelle betreten je Fahrt“ (mal 0, mal 2: im Durchschnitt zählt). Eine **Strafe** sagt: „Jedes Betreten einer Gefahrzelle kostet das **Gewicht** λ,
 gemessen in Schritten Fahrzeit“. Die Kernfrage: **Wie nah an die Grenze kommt man mit einer Strafe?**
 Die Grenze wird exakt gerechnet (lineares Programm); der Roboter würfelt dabei in höchstens einer Zelle. Eine **Politik** ist eine Fahrregel: welche Richtung in welcher Zelle. Ein Gewicht wählt eine Politik; die Punkte (Gefahr, Ertrag), die es erreichen kann, heißen **Ecken** der Kurve, und dazwischen verfehlt es die Grenze.
 
@@ -128,14 +128,14 @@ except P.NichtBerechenbar as e:
 welt = fall.A.welt
 if not fall.konflikt:
     st.info(
-        f"**Hier gibt es keinen Zielkonflikt.** Die kleinste mögliche Gefahr ist {zahl(fall.dmin, 2)} Fahrten durch Gefahrzellen, und die ertragsbeste Politik hat {zahl(fall.dfrei, 2)}: "
+        f"**Hier gibt es keinen Zielkonflikt.** Die kleinste mögliche Gefahr ist {zahl(fall.dmin, 2)} Betretungen von Gefahrzellen je Fahrt, und die ertragsbeste Politik hat {zahl(fall.dfrei, 2)}: "
         "Der kürzeste Weg ist schon der sicherste. Eine Grenze bindet nicht, und eine Strafe ändert nichts. Die Abschnitte 2 und 3 entfallen; Abschnitt 4 zeigt, wie oft es das gibt."
     )
     st.plotly_chart(V.build_labyrinth(fall, g), width="stretch", key="labyrinth")
     st.caption("Farbe: erwartete Besuche je Zelle; Pfeil: häufigste Aktion; dunkel: Regal; orange: Gefahrzelle; S Start, Z Ziel.")
 else:
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Grenze b (erwartete Fahrten durch Gefahr)", zahl(g.b, 2), delta=f"{round(100 * f)} % der Spanne", delta_color="off")
+    m1.metric("Grenze b (erwartete Betretungen von Gefahrzellen)", zahl(g.b, 2), delta=f"{round(100 * f)} % der Spanne", delta_color="off")
     m2.metric("Ertrag bei der Grenze J_b", zahl(g.jb, 2), delta=f"10 − {zahl(g.schritte, 2)} erwartete Schritte", delta_color="off")
     m3.metric("Ohne Grenze: Gefahr", zahl(fall.dfrei, 2), delta=f"Ertrag {zahl(fall.jmax, 2)}", delta_color="off")
     m4.metric("So sicher wie möglich: Gefahr", zahl(fall.dmin, 2), delta=f"Ertrag {zahl(fall.jlinks, 2)}", delta_color="off")
@@ -168,31 +168,31 @@ else:
         st.caption("Die Kurve ist hier eine Gerade zwischen zwei Ecken: dem kürzesten Weg (riskant, kurz) und dem sichersten Weg. Jeder Punkt dazwischen ist eine Mischung der beiden.")
     else:
         st.caption(
-            f"Die Kurve hat **mindestens {ecken} Ecken** ({fall.n_unterscheidbar} davon mehr als {zahl(C.UNTERSCHEIDBAR, 2)} Fahrten auseinander); die Zahl hängt von der Rechengenauigkeit ab. "
+            f"Die Kurve hat **mindestens {ecken} Ecken** ({fall.n_unterscheidbar} davon mehr als {zahl(C.UNTERSCHEIDBAR, 2)} Betretungen auseinander); die Zahl hängt von der Rechengenauigkeit ab. "
             "Eine Ecke ist eine feste Politik ohne Würfeln. Punkte zwischen den Ecken erreicht nur eine Mischung."
         )
     st.markdown(
-        f"Die **Steigung der Kurve bei b** ist das Gewicht **λ\\* = {gewicht_text(g.lam)}**: Jede weitere erlaubte Fahrt durch eine Gefahrzelle bringt {gewicht_text(g.lam)} Schritte weniger Fahrzeit. "
+        f"Die **Steigung der Kurve bei b** ist das Gewicht **λ\\* = {gewicht_text(g.lam)}**: Jede weitere erlaubte Betretung einer Gefahrzelle bringt {gewicht_text(g.lam)} Schritte weniger Fahrzeit. "
         "Die Grenze hat also einen Preis, und er ist an jeder Stelle der Kurve ein anderer."
     )
 
     # --- 3. Eine Strafe statt der Grenze ------------------------------------------------------------------------------------------------
     st.markdown("---")
     st.subheader("3️⃣ Eine Strafe statt der Grenze")
-    st.markdown("Dieselbe Kurve, aber jetzt ohne Grenze: Jede Fahrt durch eine Gefahrzelle kostet das Gewicht. Der Roboter wählt dann die Politik mit dem besten „Ertrag − Gewicht · Gefahr“.")
+    st.markdown("Dieselbe Kurve, aber jetzt ohne Grenze: Jedes Betreten einer Gefahrzelle kostet das Gewicht. Der Roboter wählt dann die Politik mit dem besten „Ertrag − Gewicht · Gefahr“.")
     k1, k2, k3 = st.columns(3)
     k1.button("Gewicht 0,8 · λ* (20 % kleiner)", on_click=setze_faktor, args=(0.8,), width="stretch")
     k2.button("Gewicht λ* (Gleichstand)", on_click=setze_faktor, args=(1.0,), width="stretch")
     k3.button("Gewicht 1,2 · λ* (20 % größer)", on_click=setze_faktor, args=(1.2,), width="stretch")
     s = E.strafe_zu_faktor(fall, g, faktor)
     st.plotly_chart(V.build_kurve(fall, g, s), width="stretch", key="kurve_strafe")
-    st.caption("Der Stern ist die Politik, die die Strafe wählt; die gepunktete Gerade verbindet alle Punkte mit demselben Wert „Ertrag − Gewicht · Gefahr“. Sie berührt die Kurve von oben, immer an einer Ecke.")
+    st.caption("Der Stern ist die Politik, die die Strafe wählt; die gepunktete Gerade verbindet alle Punkte mit demselben Wert „Ertrag − Gewicht · Gefahr“. Sie berührt die Kurve von oben an einer Ecke; nur bei genau λ\\* (Gleichstand) liegt sie auf der ganzen Strecke zwischen den beiden Nachbarecken, und der Stern kann dann auch zwischen ihnen liegen.")
     art_v, text_v = E.verdikt_strafe(g, s)
     getattr(st, art_v)(text_v)
     nachbar = f"vorsichtig (Gefahr {zahl(g.vor[0], 2)}, Ertrag {zahl(g.vor[1], 2)})"
     if g.ris is not None:
         nachbar += f" und riskant (Gefahr {zahl(g.ris[0], 2)}, Ertrag {zahl(g.ris[1], 2)})"
-    st.markdown(f"Zu dieser Grenze gehören die beiden Nachbarecken {nachbar}. Eine Strafe kann nur eine der beiden wählen, nie den Punkt dazwischen, den die Grenze erlaubt.")
+    st.markdown(f"Zu dieser Grenze gehören die beiden Nachbarecken {nachbar}. Eine Strafe wählt eine der beiden, nicht den Punkt dazwischen, den die Grenze erlaubt; nur bei genau λ\\* sind alle Punkte der Strecke gleich gut, und welcher gezeigt wird, entscheidet die Rechnung, nicht die Grenze.")
     if ecken == 2:
         st.info(
             f"Es gibt nur zwei Ecken: **Für jedes Gewicht unter λ\\* = {gewicht_text(g.lam)} fährt der Roboter den kurzen, riskanten Weg, für jedes darüber den sicheren.** "
@@ -215,7 +215,7 @@ if z["konflikt"] >= 5:
     if gem:
         st.plotly_chart(V.build_gemeinsam(gem["d_durch_b"], f"Gefahr je Labyrinth bei dem einen Gewicht {gewicht_text(gem['lam_median'])} und der Grenze b = 0,25"), width="stretch", key="gemeinsam")
         st.info(
-            f"Ein **gemeinsames Gewicht** (der Median {gewicht_text(gem['lam_median'])}) für eine feste Grenze b = 0,25 Fahrten, in den {gem['n']} Labyrinthen, in denen die Grenze zulässig ist und bindet: "
+            f"Ein **gemeinsames Gewicht** (der Median {gewicht_text(gem['lam_median'])}) für eine feste Grenze b = 0,25 Betretungen, in den {gem['n']} Labyrinthen, in denen die Grenze zulässig ist und bindet: "
             f"Die Gefahr liegt bei p10 / Median / p90 beim {spanne(gem['d_durch_b_p10_median_p90'], 2)}-Fachen der Grenze (der Median nahe 1 liegt an der Wahl des Gewichts); "
             f"in {anteil([E_anteil_abweichung(gem['d_durch_b'])], 0, False)} der Labyrinthe weicht die Gefahr um mehr als 20 % von der Grenze ab."
         )
@@ -231,7 +231,7 @@ if z["konflikt"] >= 1:
          {"Frage": "Die Gefahr der vorsichtigen Ecke liegt um mehr als 5 % von b (bezogen auf b) darunter", "Anteil": anteil(z["vorsichtig_unter_b"])}],
         hide_index=True, width="stretch")
     st.caption(
-        "„Trifft“ meint hier den **Ertrag**: Die Strafe nutzt die Grenze dann fast so gut wie die Grenze selbst. Die **Gefahr** liegt dabei trotzdem oft deutlich unter der Grenze (letzte Zeile). "
+        "„Trifft“ meint hier den **Ertrag** der Strafe, die die Grenze gerade noch einhält (vorsichtige Ecke): Sie nutzt die Grenze dann fast so gut wie die Grenze selbst. Die **Gefahr** liegt dabei trotzdem oft deutlich unter der Grenze (letzte Zeile). "
         + ("Bei p = 0 gibt es nur zwei Ecken; die Zahlen dort sind nicht informativ." if pt == 0.0 else "")
     )
 
@@ -248,10 +248,10 @@ Ein Raster mit 3 Zeilen und 5 Spalten, ohne Rutschen. `#` Regal, `.` frei, `G` G
 S G . . .
 ```
 
-* **Kurzer Weg:** Osten (durch `G`), Osten, Osten, Osten, Norden, Norden = **6 Schritte**, eine Fahrt durch die Gefahrzelle: Gefahr $D = 1$, Ertrag $J = 10 - 6 = 4$.
+* **Kurzer Weg:** Osten (durch `G`), Osten, Osten, Osten, Norden, Norden = **6 Schritte**, einmal die Gefahrzelle betreten: Gefahr $D = 1$, Ertrag $J = 10 - 6 = 4$.
 * **Sicherer Weg:** Norden, Osten, Osten, Süden, Osten, Osten, Norden, Norden = **8 Schritte**, $D = 0$, $J = 10 - 8 = 2$.
 * Die Kurve hat genau diese zwei Ecken. Ihre Steigung ist $\lambda^* = (4 - 2)/(1 - 0) = 2$, und mit Grenze $b \in [0, 1]$ gilt $J_b = 2 + 2b$.
-* **Grenze $b = 0{,}5$:** $J_b = 3$. Die beste Politik würfelt **am Start**: 50 % Norden (sicherer Weg, 8 Schritte) und 50 % Osten (kurzer Weg, 6 Schritte). Erwartet $0{,}5 \cdot 6 + 0{,}5 \cdot 8 = 7 = 10 - 3$ Schritte und $0{,}5$ Fahrten durch die Gefahrzelle.
+* **Grenze $b = 0{,}5$:** $J_b = 3$. Die beste Politik würfelt **am Start**: 50 % Norden (sicherer Weg, 8 Schritte) und 50 % Osten (kurzer Weg, 6 Schritte). Erwartet $0{,}5 \cdot 6 + 0{,}5 \cdot 8 = 7 = 10 - 3$ Schritte und $0{,}5$ Betretungen der Gefahrzelle.
 * **Feste Politik** (nicht würfeln) unter derselben Grenze: Sie muss den sicheren Weg nehmen, $J = 2$, also **einen Schritt** schlechter.
 * **Strafe:** Mit Gewicht $1{,}9$ (kleiner als $\lambda^*$) fährt der Roboter den kurzen Weg ($D = 1$, doppelt so viel Gefahr wie erlaubt), mit $2{,}1$ den sicheren ($D = 0$). Bei genau $2$ sind beide gleich gut.
 
@@ -264,12 +264,12 @@ with st.expander("📊 Die Messungen im Überblick (vorgerechnet)"):
     st.dataframe(zeilen, hide_index=True, width="stretch", height=560)
     st.caption(
         "Anteile der (Labyrinth, Grenze)-Paare mit 95-%-Intervall über Labyrinthe (Bootstrap, 1000 Ziehungen, SplitMix64); Grenzen bei 10, 20, … 90 % der Spanne; nur Labyrinthe mit Zielkonflikt. "
-        "„Trifft“: Ertrag der vorsichtigen Ecke höchstens 0,5 % der Schritte unter J_b. Zahl der Ecken: Mindestzahl bei Sehnenlücke 1e-7 (feiner gerechnet gibt es mehr); „unterscheidbar“: mehr als 0,01 Fahrten auseinander. "
+        "„Trifft“: Ertrag der vorsichtigen Ecke höchstens 0,5 % der Schritte unter J_b. Zahl der Ecken: Mindestzahl bei Sehnenlücke 1e-7 (feiner gerechnet gibt es mehr); „unterscheidbar“: mehr als 0,01 Betretungen auseinander. "
         "Bei Abzinsung (Kontrolle γ = 0,99) ist der Maßstab die Spanne des Ertrags statt der Schritte."
     )
     md = T.lade().get("mehrdeutig")
     if md:
-        st.markdown("**Mehrdeutigkeit der LP-Lösung** (10 × 10, 60 Labyrinthe, Grenzen bei 25, 50, 75 %): Fünf Lösungen derselben LP stimmen in (Gefahr, Ertrag) überein, aber nicht in der Politik.")
+        st.markdown("**Mehrdeutigkeit der LP-Lösung** (10 × 10, 60 Labyrinthe, Grenzen bei 25, 50, 75 %): Verglichen werden drei Paare von Lösungen derselben LP (Simplex gegen Innere Punkte, Simplex gegen gestörte Lösung, zwei gestörte Lösungen); sie stimmen in (Gefahr, Ertrag) überein, aber nicht in der Politik.")
         zm = zeilen_mehrdeutig()
         st.dataframe(zm, hide_index=True, width="stretch")
         st.caption("Geprüft wird deshalb immer auf (Gefahr, Ertrag), nie auf die Politik. Ein Würfelzustand zählt bei mehr als 1e-6 erwarteten Besuchen und Wahrscheinlichkeit unter 1 − 1e-4.")
@@ -298,8 +298,8 @@ st.markdown(
 | **Raster 6 × 6 bis 12 × 12, Gefahr 10 %** | Kontrollen mit 5 und 25 % Gefahr nur bei 10 × 10. Größere Raster und andere Regalanteile sind nicht gemessen. |
 | **Rutschen quer, p ≤ 0,2** | Die Regel „zufällig eine andere Richtung“ ist nicht gemessen. |
 | **Tabellarisch und exakt, kein Lerner** | Wie sich ein lernender Roboter verhält, der die Grenze nicht kennt, zeigt diese Demo nicht. |
-| **Die Zahl der Ecken** | Sie ist eine Mindestzahl und hängt von der Rechengenauigkeit ab; stabil ist die Zahl der unterscheidbaren Ecken. Ecken mit Gefahr unter 0,001 am linken Ende werden nicht aufgelöst. |
-| **Die LP-Politik würfelt** | Wer nicht würfeln darf, zahlt den „Preis des Festlegens“ (Tabelle oben); er ist meist klein, aber nicht immer. |
+| **Die Zahl der Ecken** | Sie ist eine Mindestzahl und hängt von der Rechengenauigkeit ab; die Zahl der unterscheidbaren Ecken blieb stabil, geprüft aber nur am Beispiel-Labyrinth (10 × 10, p = 0,1, Zufalls-Seed 1746). Ecken mit Gefahr unter 0,001 am linken Ende werden nicht aufgelöst. |
+| **Die LP-Politik würfelt** | Wer nicht würfeln darf, zahlt den „Preis des Festlegens“ (Tabelle oben); im Median 0,13 bis 0,16 % der Schritte, aber in 16 bis 18 % der Paare mehr als 1 % (mit Rutschen nur in drei Zellen gemessen, je 40 Labyrinthe). |
 
 **Verwandte Demos:** [Hart gegen weich](https://sebastianhanisch-hart-gegen-weich-demo.streamlit.app/) (Strafterm gegen harte Schwelle bei einer endlichen Zahl von Plänen),
 [Bandit mit Budget](https://sebastianhanisch-bandit-budget-demo.streamlit.app/) (Nebenbedingung auf die Zahl der Ziehungen, ohne Zustände),
@@ -330,7 +330,7 @@ $$J_b = \max_{x \ge 0} \sum_{s,a} r_{s,a}\, x_{s,a} \quad \text{unter}\quad \sum
 Die Politik ergibt sich aus $\pi(a \mid s) = x_{s,a} / \sum_{a'} x_{s,a'}$. $J_b(b)$ ist konkav und stückweise linear; $\lambda^*(b) = -$ Marginalwert der Zeile $D \le b$ ist die Steigung.
 
 **Strafe:** Mit dem Gewicht $\lambda$ wählt der Roboter die feste Politik mit größtem $J(\pi) - \lambda\, D(\pi)$ (Politik-Iteration ab einer eigentlichen Politik; bei Gleichstand bleibt die bisherige Aktion).
-Erreichbar sind nur die **Ecken der oberen konkaven Hülle** der Punkte $(D(\pi), J(\pi))$ fester Politiken. Die Demo findet sie rekursiv: Liegt die Strafpolitik beim Gewicht der Sehne zweier Ecken über der Sehne, ist sie eine neue Ecke.
+Erreichbar sind nur die **Ecken der oberen konkaven Hülle** der Punkte $(D(\pi), J(\pi))$ fester eigentlicher Politiken (die das Ziel sicher erreichen; nur sie haben einen endlichen Ertrag), bei genau einer Sehnensteigung auch Punkte der Strecke dazwischen (Gleichstand). Die Demo findet sie rekursiv: Liegt die Strafpolitik beim Gewicht der Sehne zweier Ecken über der Sehne, ist sie eine neue Ecke.
 
 **Höchstens ein Würfelzustand** (eigene Herleitung, Altman 1999 nicht gelesen): Das LP hat $n$ Flussgleichungen (je Zustand eine) und die eine Ungleichung $D \le b$. Eine Basislösung hat höchstens so viele positive Variablen wie linear unabhängige Zeilen,
 im besuchten Teil also höchstens (Zahl der besuchten Zustände) $+ 1$. Jeder besuchte Zustand braucht mindestens eine positive Aktion; es bleibt höchstens **eine** Zusatzaktion, also höchstens ein Zustand mit zwei positiven Aktionen.
