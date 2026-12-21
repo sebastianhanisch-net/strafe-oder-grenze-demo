@@ -114,7 +114,7 @@ Das rechte Ende der Kurve (*D*<sub>frei</sub>) ist die kleinste Gefahr unter *J*
 
 ## Verifikation
 
-Die Suite hat @@TESTZAHL@@ Tests (`pytest --collect-only -q tests`), alle bestanden auf Windows mit Python 3.14; die Linux-CI läuft mit Python 3.12 und ist beim Schreiben noch nicht gelaufen.
+Die Suite hat @@TESTZAHL@@ Tests (`pytest --collect-only -q tests`), alle bestanden auf Windows mit Python 3.14; die Linux-CI läuft mit Python 3.12 und war für den ersten veröffentlichten Stand grün.
 
 * **Handrechnung** (`tests/test_hand.py`): die zwei Wege, λ\* = 2, *J*<sub>b</sub> = 2 + 2*b*, der Würfelzustand am Start, Gewicht 1,9 und 2,1, der Preis des Festlegens durch Aufzählung aller Wege.
 * **Orakel** (`tests/test_oracle_aufzaehlung.py`): Aufzählung aller festen Politiken auf 3 × 3 (fünf Anordnungen, 16 384 oder 65 536 Politiken, *p* = 0; 0,1; 0,2) in 15 Fällen gegen LP-Kurve und Ecken; 10 der 15 Fälle haben einen Zielkonflikt, bei *p* = 0 keiner (dort deckt das Handbeispiel 3 × 5 den Fall ab).
