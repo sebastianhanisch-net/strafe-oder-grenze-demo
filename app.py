@@ -327,18 +327,18 @@ Je Schritt gibt es den Ertrag $-1$, im Ziel $+9$ netto; die Fahrt endet im Ziel.
 
 $$J_b = \max_{x \ge 0} \sum_{s,a} r_{s,a}\, x_{s,a} \quad \text{unter}\quad \sum_a x_{s',a} - \sum_{s,a} P(s' \mid s, a)\, x_{s,a} = \mu_0(s') \;\; \forall s', \qquad \sum_{s,a} d_{s,a}\, x_{s,a} \le b.$$
 
-Die Politik ergibt sich aus $\pi(a \mid s) = x_{s,a} / \sum_{a'} x_{s,a'}$. $J_b(b)$ ist konkav und stückweise linear; $\lambda^*(b) = -$ Marginalwert der Zeile $D \le b$ ist die Steigung.
+Die Politik ergibt sich aus $\pi(a \mid s) = x_{s,a} / \sum_{a'} x_{s,a'}$. $J_b(b)$ ist konkav und stückweise linear; $\lambda^*(b)$ ist die duale Variable der Zeile $D \le b$, also die Steigung $\mathrm{d}J_b/\mathrm{d}b$ (an den Knickstellen von $J_b$ nicht eindeutig).
 
 **Strafe:** Mit dem Gewicht $\lambda$ wählt der Roboter die feste Politik mit größtem $J(\pi) - \lambda\, D(\pi)$ (Politik-Iteration ab einer eigentlichen Politik; bei Gleichstand bleibt die bisherige Aktion).
 Erreichbar sind nur die **Ecken der oberen konkaven Hülle** der Punkte $(D(\pi), J(\pi))$ fester eigentlicher Politiken (die das Ziel sicher erreichen; nur sie haben einen endlichen Ertrag), bei genau einer Sehnensteigung auch Punkte der Strecke dazwischen (Gleichstand). Die Demo findet sie rekursiv: Liegt die Strafpolitik beim Gewicht der Sehne zweier Ecken über der Sehne, ist sie eine neue Ecke.
 
-**Höchstens ein Würfelzustand** (eigene Herleitung, Altman 1999 nicht gelesen): Das LP hat $n$ Flussgleichungen (je Zustand eine) und die eine Ungleichung $D \le b$. Eine Basislösung hat höchstens so viele positive Variablen wie linear unabhängige Zeilen,
+**Höchstens ein Würfelzustand** (eigene Herleitung für diese Fassung ohne Abzinsung; mit Abzinsung ist es Satz 3.8 bei Altman 1999: höchstens so viele Randomisierungen wie Nebenbedingungen): Das LP hat $n$ Flussgleichungen (je Zustand eine) und die eine Ungleichung $D \le b$. Eine Basislösung hat höchstens so viele positive Variablen wie linear unabhängige Zeilen,
 im besuchten Teil also höchstens (Zahl der besuchten Zustände) $+ 1$. Jeder besuchte Zustand braucht mindestens eine positive Aktion; es bleibt höchstens **eine** Zusatzaktion, also höchstens ein Zustand mit zwei positiven Aktionen.
 Bedingungen: (i) Es gibt eine optimale Basislösung mit dieser Eigenschaft; die optimale Menge enthält auch Lösungen mit mehr Würfelzuständen. (ii) Die Grenze bindet; sonst gibt es keinen. (iii) Der Löser liefert eine Basislösung (die Demo löst deshalb ein zweites, gestörtes LP über demselben Polytop).
 (iv) Unbesuchte Zustände sind beliebig. Mit Rutschen kann der Würfelzustand mehrfach besucht werden.
 
-**Quellenstatus.** Textauszug durchgesehen (Beweise nicht): Tessler, Mankowitz, Mannor 2019 (Reward Constrained Policy Optimization, Abschnitte 1 bis 5; ein fester Strafkoeffizient wird als Vergleich behandelt) und Achiam u. a. 2017 (Constrained Policy Optimization, Abschnitt 8, dritter Versuch: feste Strafkoeffizienten 1, 5 und 50 müssen abgestimmt werden).
-Beides sind Aussagen zu lernenden Verfahren und nur als Hinweis „Gewicht gegen Grenze ist ein Abstimmproblem“ zitiert, nicht für Zahlen dieser Demo. **Altman 1999** (Constrained Markov Decision Processes) ist nicht gelesen; die LP-Vorlage stammt aus dem Gedächtnis und ist gegen die Hülle der festen Politiken und gegen Aufzählung auf 3 × 3 geprüft.
+**Quellen** (nur die genannten Teile gelesen). Tessler, Mankowitz, Mannor 2019 (Reward Constrained Policy Optimization, Einleitung und Abschnitt 5.2: Vergleich mit festen Strafkoeffizienten) und Achiam u. a. 2017 (Constrained Policy Optimization, Abschnitt 8.3: feste Strafkoeffizienten 1, 5 und 50; im Versuch Ant-Circle häuft 1 große Grenzverletzungen an, 5 lernt keinen Ertrag).
+Beides sind Aussagen zu lernenden Verfahren und nur als Hinweis „Gewicht gegen Grenze ist ein Abstimmproblem“ zitiert, nicht für Zahlen dieser Demo. **Altman 1999** (Constrained Markov Decision Processes, Sätze 3.3 und 3.8) behandelt das LP über die Besuchshäufigkeiten mit Abzinsung; die hier gerechnete Fassung ohne Abzinsung ist gegen die Hülle der festen Politiken und gegen Aufzählung auf 3 × 3 geprüft.
         """
     )
 
