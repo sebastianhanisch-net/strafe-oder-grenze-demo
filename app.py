@@ -63,6 +63,19 @@ Weiter unten: **Was die Grenze kostet**, **Eine Strafe statt der Grenze**, **Ein
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/strafe-oder-grenze-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lagerroboter fährt durch ein Labyrinth zum Ziel. Auf manchen Feldern, den **Gefahrzellen**, soll er selten fahren. Das lässt sich auf zwei Wegen verlangen: als **Grenze** („im Durchschnitt höchstens so oft“) oder als **Strafe** (jedes Betreten kostet eine Strafe, deren Höhe das Gewicht ist). Die Grenze darf den Roboter würfeln lassen, die Strafe wählt eine feste Fahrregel. Darum landet die Strafe fast immer auf einer **Ecke** der Kurve „Ertrag gegen Gefahr“, während die Grenze meist dazwischen liegt.
+
+Die Demo rechnet beides exakt und misst, wie nah die Strafe an die Grenze kommt: beim Ertrag oft recht nah, bei der Gefahr meist nicht. Die passende Höhe der Strafe hängt vom Labyrinth ab. Die Aussagen gelten für die gemessenen Labyrinthe, nicht allgemein.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/strafe-oder-grenze-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So ist die Demo aufgebaut", expanded=True):
     st.markdown(
         """
@@ -310,6 +323,23 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/strafe-oder-grenze-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein Labyrinth, in dem der Roboter je Schritt Fahrzeit verliert und manchmal quer rutscht, und einige Gefahrzellen, deren Betreten gezählt wird. Gesucht ist die Fahrweise mit dem besten erwarteten Ertrag, die im Durchschnitt höchstens $b$ Betretungen zulässt, und wie nah eine Strafe je Betreten daran kommt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $x_{s,a}$ | erwartete Zahl der Besuche von Zustand $s$ mit gewählter Aktion $a$ |
+| $J$, $D$ | erwarteter Ertrag (10 minus erwartete Schritte) und erwartete Zahl der Betretungen von Gefahrzellen |
+| $b$ | Grenze für die erwartete Gefahr $D$ |
+| $\lambda$, $\lambda^*$ | Gewicht der Strafe je Betreten; $\lambda^*$ ist das Gewicht, das genau zur Grenze passt (Steigung der Kurve $J_b(b)$) |
+| $p$ | Wahrscheinlichkeit, quer statt geradeaus zu rutschen |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/strafe-oder-grenze-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben und gesucht.** Gegeben ist ein Markov-Entscheidungsproblem mit Zuständen $s$, Aktionen $a$ (Norden, Osten, Süden, Westen), Übergängen $P(s' \mid s, a)$ (mit Rutschen) und Startzustand $s_0$.
